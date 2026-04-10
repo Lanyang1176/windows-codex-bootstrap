@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1.0",
+  "workflow": {
+    "id": "windows-codex-bootstrap",
+    "version": "0.1.0",
+    "platform": "windows",
+    "arch": "amd64"
+  },
+  "paths": {
+    "repoRoot": "${REPO_ROOT}",
+    "workDir": "${USERPROFILE}\\Documents\\Agent Workspace",
+    "runtimeRoot": "${REPO_ROOT}\\runtime",
+    "stateDir": "${REPO_ROOT}\\runtime\\state",
+    "logDir": "${REPO_ROOT}\\runtime\\logs",
+    "backupDir": "${REPO_ROOT}\\runtime\\backup",
+    "cacheDir": "${REPO_ROOT}\\runtime\\cache"
+  },
+  "policies": {
+    "installScope": "user-first",
+    "allowAdminElevation": true,
+    "overwriteWorkDirAgents": true,
+    "coreSuccessRequiresFeishu": false
+  },
+  "sources": {
+    "git": {
+      "packageId": "Git.Git",
+      "installerUrl": "https://github.com/git-for-windows/git/releases/download/v2.47.1.windows.2/Git-2.47.1.2-64-bit.exe",
+      "installerSilentArgs": [
+        "/SP-",
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART"
+      ]
+    },
+    "superpowers": {
+      "repo": "https://github.com/obra/superpowers.git",
+      "ref": "main",
+      "clonePath": "${USERPROFILE}\\.codex\\superpowers",
+      "targetSkillPath": "${USERPROFILE}\\.codex\\skills\\superpowers"
+    },
+    "omx": {
+      "npmPackage": "oh-my-codex",
+      "version": "0.12.4",
+      "setupArgs": [
+        "setup",
+        "--scope",
+        "user",
+        "--verbose"
+      ],
+      "doctorArgs": [
+        "doctor"
+      ]
+    },
+    "feishu": {
+      "downloadUrl": "https://github.com/larksuite/cli/releases/download/v1.0.7/lark-cli-1.0.7-windows-amd64.zip",
+      "installDir": "${USERPROFILE}\\tools\\lark-cli",
+      "binaryPath": "${USERPROFILE}\\tools\\lark-cli\\lark-cli.exe",
+      "configDir": "${USERPROFILE}\\.lark-cli",
+      "brand": "feishu",
+      "appId": "",
+      "appSecretEnvVar": "BOOTSTRAP_FEISHU_APP_SECRET",
+      "interactiveAuth": true
+    }
+  },
+  "successCriteria": {
+    "core": [
+      "00-preflight",
+      "01-state-backup",
+      "02-prompts-agents",
+      "03-skills",
+      "04-superpowers",
+      "05-omx",
+      "07-doctor",
+      "08-smoke-test"
+    ],
+    "full": [
+      "06-feishu"
+    ]
+  },
+  "modules": [
+    {
+      "id": "00-preflight",
+      "handler": "windows/modules/00-preflight.ps1",
+      "enabled": true,
+      "resumePolicy": "module",
+      "dependsOn": []
+    },
+    {
+      "id": "01-state-backup",
+      "handler": "windows/modules/01-state-backup.ps1",
+      "enabled": true,
+      "resumePolicy": "module",
+      "dependsOn": [
+        "00-preflight"
+      ]
+    },
+    {
+      "id": "02-prompts-agents",
+      "handler": "windows/modules/02-prompts-agents.ps1",
+      "enabled": true,
+      "resumePolicy": "module",
+      "dependsOn": [
+        "01-state-backup"
+      ]
+    },
+    {
+      "id": "03-skills",
+      "handler": "windows/modules/03-skills.ps1",
+      "enabled": true,
+      "resumePolicy": "module",
+      "dependsOn": [
+        "01-state-backup"
+      ]
+    },
+    {
+      "id": "04-superpowers",
+      "handler": "windows/modules/04-superpowers.ps1",
+      "enabled": true,
+      "resumePolicy": "module",
+      "dependsOn": [
+        "03-skills"
+      ]
+    },
+    {
+      "id": "05-omx",
+      "handler": "windows/modules/05-omx.ps1",
+      "enabled": true,
+      "resumePolicy": "module",
+      "dependsOn": [
+        "02-prompts-agents"
+      ]
+    },
+    {
+      "id": "06-feishu",
+      "handler": "windows/modules/06-feishu.ps1",
+      "enabled": true,
+      "resumePolicy": "module",
+      "dependsOn": [
+        "05-omx"
+      ]
+    },
+    {
+      "id": "07-doctor",
+      "handler": "windows/modules/07-doctor.ps1",
+      "enabled": true,
+      "resumePolicy": "module",
+      "dependsOn": [
+        "04-superpowers",
+        "05-omx"
+      ]
+    },
+    {
+      "id": "08-smoke-test",
+      "handler": "windows/modules/08-smoke-test.ps1",
+      "enabled": true,
+      "resumePolicy": "module",
+      "dependsOn": [
+        "07-doctor"
+      ]
+    }
+  ]
+}

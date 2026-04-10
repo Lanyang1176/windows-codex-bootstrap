@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "run": {
+    "runId": "example-run-id",
+    "status": "running",
+    "startedAt": "2026-04-10T00:00:00Z",
+    "updatedAt": "2026-04-10T00:00:00Z"
+  },
+  "manifest": {
+    "workflowId": "windows-codex-bootstrap",
+    "version": "0.1.0",
+    "fingerprint": "example"
+  },
+  "modules": {
+    "00-preflight": {
+      "status": "completed",
+      "attempt": 1,
+      "summary": "Environment is acceptable"
+    }
+  },
+  "summary": {
+    "coreSuccess": false,
+    "fullSuccess": false
+  }
+}

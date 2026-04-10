@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "targetRoot": "${USERPROFILE}\\.codex\\skills",
+  "cacheDir": "${REPO_ROOT}\\runtime\\cache\\skills",
+  "sources": [
+    {
+      "id": "larksuite-cli-skills",
+      "repo": "https://github.com/larksuite/cli.git",
+      "ref": "v1.0.7",
+      "basePath": "skills",
+      "items": [
+        "lark-shared",
+        "lark-doc",
+        "lark-im",
+        "lark-calendar",
+        "lark-mail",
+        "lark-sheets",
+        "lark-task",
+        "lark-vc",
+        "lark-minutes"
+      ]
+    }
+  ]
+}

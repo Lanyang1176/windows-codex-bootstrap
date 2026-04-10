@@ -33,10 +33,16 @@ function Invoke-SkillsModule {
     Ensure-Directory -Path $resolved.targetRoot
 
     $installed = @()
+    $sourcesInstalled = @{}
 
     foreach ($source in $resolved.sources) {
         $repoCache = Join-Path $resolved.cacheDir $source.id
         Sync-GitRepo -RepoUrl $source.repo -Ref $source.ref -TargetPath $repoCache
+        $sourcesInstalled[$source.id] = @{
+            repo = $source.repo
+            ref = $source.ref
+            head = (Get-GitHeadHash -RepoPath $repoCache)
+        }
 
         foreach ($item in $source.items) {
             $sourceDir = Join-Path $repoCache (Join-Path $source.basePath $item)
@@ -58,5 +64,5 @@ function Invoke-SkillsModule {
         }
     }
 
-    return New-ModuleResult -Status 'completed' -Summary 'Curated skills installed.' -Artifacts @{ installedSkills = $installed } -Validated @{ skillCount = $installed.Count }
+    return New-ModuleResult -Status 'completed' -Summary 'Curated skills installed.' -Artifacts @{ installedSkills = $installed; sources = $sourcesInstalled } -Validated @{ skillCount = $installed.Count; targetRoot = $resolved.targetRoot }
 }

@@ -21,6 +21,10 @@ function Invoke-SuperpowersModule {
     }
 
     $sourceSkills = Join-Path $clonePath 'skills'
+    if (-not (Test-Path -LiteralPath $sourceSkills)) {
+        return New-ModuleResult -Status 'failed' -Summary 'Superpowers skills directory missing after sync.' -Error @{ message = 'superpowers-skills-dir-missing' }
+    }
+
     try {
         New-Item -ItemType Junction -Path $targetSkillPath -Target $sourceSkills | Out-Null
         $mode = 'junction'
@@ -35,5 +39,6 @@ function Invoke-SuperpowersModule {
         return New-ModuleResult -Status 'failed' -Summary 'Superpowers install verification failed.' -Error @{ message = 'superpowers-missing-skill' }
     }
 
-    return New-ModuleResult -Status 'completed' -Summary 'Superpowers installed.' -Installed @{ ref = $source.ref; mode = $mode } -Artifacts @{ clonePath = $clonePath; targetSkillPath = $targetSkillPath } -Validated @{ restartRequired = $true } -RestartRequired $true
+    $head = Get-GitHeadHash -RepoPath $clonePath
+    return New-ModuleResult -Status 'completed' -Summary 'Superpowers installed.' -Installed @{ ref = $source.ref; head = $head; mode = $mode } -Artifacts @{ clonePath = $clonePath; targetSkillPath = $targetSkillPath } -Validated @{ restartRequired = $true; visibleSkill = $brainstorming } -RestartRequired $true
 }

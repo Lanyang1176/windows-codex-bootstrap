@@ -22,18 +22,25 @@ function Invoke-OmxModule {
         return New-ModuleResult -Status 'blocked' -Summary 'npm is required for OMX install.' -Error @{ message = 'npm-not-available' }
     }
 
+    $npmBin = Get-UserNpmBinPath
+    if ($null -ne $npmBin) {
+        Add-UserPathEntry -Entry $npmBin
+    }
+
     $source = $Context.Manifest.sources.omx
-    & npm install -g "$($source.npmPackage)@$($source.version)" | Out-Null
+    Invoke-CheckedCommand -FilePath 'npm' -Arguments @('install', '-g', "$($source.npmPackage)@$($source.version)") -ErrorMessage 'Failed to install OMX package.'
 
     $omxPath = Get-OmxCommandPath
     if ($null -eq $omxPath) {
         return New-ModuleResult -Status 'failed' -Summary 'OMX command not found after install.' -Error @{ message = 'omx-command-missing' }
     }
 
+    $versionOutput = (& $omxPath '--version' 2>$null | Select-Object -First 1)
+
     Push-Location $Context.Paths.workDir
     try {
-        & $omxPath @($source.setupArgs) | Out-Null
-        & $omxPath @($source.doctorArgs) | Out-Null
+        Invoke-CheckedCommand -FilePath $omxPath -Arguments @($source.setupArgs) -ErrorMessage 'OMX setup failed.'
+        Invoke-CheckedCommand -FilePath $omxPath -Arguments @($source.doctorArgs) -ErrorMessage 'OMX doctor failed.'
     }
     finally {
         Pop-Location
@@ -43,7 +50,8 @@ function Invoke-OmxModule {
         omxCommand = $omxPath
         workDirOmxState = (Test-Path -LiteralPath (Join-Path $Context.Paths.workDir '.omx\state'))
         userCodexConfig = (Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.codex\config.toml'))
+        version = $versionOutput
     }
 
-    return New-ModuleResult -Status 'completed' -Summary 'OMX installed and configured.' -Installed @{ version = $source.version } -Validated $validated -Artifacts @{ omxPath = $omxPath }
+    return New-ModuleResult -Status 'completed' -Summary 'OMX installed and configured.' -Installed @{ requestedVersion = $source.version; actualVersion = $versionOutput } -Validated $validated -Artifacts @{ omxPath = $omxPath; npmBin = $npmBin }
 }

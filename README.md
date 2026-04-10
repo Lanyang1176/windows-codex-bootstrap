@@ -25,6 +25,14 @@
 - 默认按 Windows amd64、用户级安装优先设计
 - Feishu 默认先手工配置，后续可单独接回自动模块
 
+安装源 GitHub 链接：
+
+- Codex CLI: https://github.com/openai/codex
+- Git for Windows: https://github.com/git-for-windows/git
+- Feishu CLI: https://github.com/larksuite/cli
+- Superpowers: https://github.com/obra/superpowers
+- OMX / oh-my-codex: https://github.com/Yeachan-Heo/oh-my-codex
+
 目录：
 
 - `docs/`：操作文档

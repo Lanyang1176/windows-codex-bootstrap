@@ -24,6 +24,8 @@ Write-BootstrapLog -Message "Bootstrap start: $($context.Manifest.workflow.id)@$
 try {
     foreach ($module in $context.Manifest.modules) {
         if (-not $module.enabled) {
+            $skipped = New-ModuleResult -Status 'skipped' -Summary 'Module disabled in manifest.'
+            Set-ModuleState -Context $context -ModuleId $module.id -Result $skipped
             continue
         }
 
@@ -41,8 +43,10 @@ try {
         }
 
         Write-BootstrapLog -Message "Running module: $($module.id)"
+        $attempt = Mark-ModuleRunning -Context $context -ModuleId $module.id
         $invoker = Get-ModuleInvokerName -ModuleId $module.id
         $result = & $invoker -Context $context -Module $module
+        $result.attempt = $attempt
         Set-ModuleState -Context $context -ModuleId $module.id -Result $result
 
         if ($result.status -eq 'failed' -or $result.status -eq 'blocked') {

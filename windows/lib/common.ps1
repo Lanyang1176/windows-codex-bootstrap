@@ -190,6 +190,41 @@ function Set-ModuleState {
     Save-State -Context $Context -State $state
 }
 
+function Mark-ModuleRunning {
+    param(
+        [hashtable]$Context,
+        [string]$ModuleId
+    )
+
+    $state = Get-State -Context $Context
+    $attempt = 1
+
+    if ($state.modules.PSObject.Properties.Name -contains $ModuleId) {
+        $existing = $state.modules.$ModuleId
+        if ($null -ne $existing.attempt) {
+            $attempt = [int]$existing.attempt + 1
+        }
+    }
+
+    $runningState = @{
+        status = 'running'
+        attempt = $attempt
+        startedAt = (Get-Date).ToString('o')
+        endedAt = $null
+        summary = 'Module started.'
+        detected = @{}
+        installed = @{}
+        validated = @{}
+        artifacts = @{}
+        error = $null
+        restartRequired = $false
+    }
+
+    Add-Member -InputObject $state.modules -NotePropertyName $ModuleId -NotePropertyValue $runningState -Force
+    Save-State -Context $Context -State $state
+    return $attempt
+}
+
 function Get-ModuleState {
     param(
         [hashtable]$Context,
@@ -209,6 +244,21 @@ function Test-CommandAvailable {
     return $null -ne (Get-Command $Name -ErrorAction SilentlyContinue)
 }
 
+function Get-CommandSource {
+    param([string]$Name)
+
+    $command = Get-Command $Name -ErrorAction SilentlyContinue
+    if ($null -eq $command) {
+        return $null
+    }
+
+    if ($command.Source) {
+        return $command.Source
+    }
+
+    return $command.Path
+}
+
 function Add-UserPathEntry {
     param([string]$Entry)
 
@@ -225,6 +275,42 @@ function Add-UserPathEntry {
         [Environment]::SetEnvironmentVariable('Path', $newValue, 'User')
         $env:Path = "$Entry;$env:Path"
     }
+}
+
+function Get-UserNpmBinPath {
+    if ([string]::IsNullOrWhiteSpace($env:APPDATA)) {
+        return $null
+    }
+
+    return (Join-Path $env:APPDATA 'npm')
+}
+
+function Invoke-CheckedCommand {
+    param(
+        [string]$FilePath,
+        [string[]]$Arguments = @(),
+        [string]$ErrorMessage = 'Command failed.'
+    )
+
+    & $FilePath @Arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "$ErrorMessage ExitCode=$LASTEXITCODE"
+    }
+}
+
+function Get-GitHeadHash {
+    param([string]$RepoPath)
+
+    if (-not (Test-Path -LiteralPath $RepoPath)) {
+        return $null
+    }
+
+    $hash = (& git -C $RepoPath rev-parse HEAD 2>$null)
+    if ($LASTEXITCODE -ne 0) {
+        return $null
+    }
+
+    return ($hash | Select-Object -First 1)
 }
 
 function Get-ModuleInvokerName {
@@ -249,6 +335,7 @@ function New-ModuleResult {
         [ValidateSet('completed', 'failed', 'blocked', 'skipped', 'running')]
         [string]$Status,
         [string]$Summary,
+        [int]$Attempt = 1,
         [hashtable]$Artifacts = @{},
         [hashtable]$Detected = @{},
         [hashtable]$Installed = @{},
@@ -259,7 +346,7 @@ function New-ModuleResult {
 
     return @{
         status = $Status
-        attempt = 1
+        attempt = $Attempt
         startedAt = (Get-Date).ToString('o')
         endedAt = (Get-Date).ToString('o')
         summary = $Summary

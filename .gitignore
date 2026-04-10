@@ -2,3 +2,5 @@ runtime/
 *.log
 .DS_Store
 Thumbs.db
+__pycache__/
+tests/__pycache__/

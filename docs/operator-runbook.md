@@ -16,8 +16,9 @@
    - 仓库同步成功
    - `windows/bootstrap.ps1` 已启动
 4. 观察 Full Bootstrap 依次执行
-5. 在 Feishu 节点完成浏览器 / SSO 授权
-6. 记录最终结果：Core Success 或 Full Success
+5. 默认先跳过 Feishu 自动化，按手工配置处理
+6. 记录最终结果：Core Success
+7. 若后续需要，再单独启用 Feishu 模块并补做 Full Success
 
 ## 不要做
 

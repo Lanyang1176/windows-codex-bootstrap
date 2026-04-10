@@ -20,6 +20,6 @@
 
 ## Full
 
-- [ ] Feishu 模块完整通过
-- [ ] 登录后身份状态可验证
-- [ ] smoke-test Full 模式通过
+- [ ] 如启用 Feishu 自动化，Feishu 模块完整通过
+- [ ] 如启用 Feishu 自动化，登录后身份状态可验证
+- [ ] 如启用 Feishu 自动化，smoke-test Full 模式通过
